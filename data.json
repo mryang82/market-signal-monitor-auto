@@ -1,22 +1,22 @@
 {
-  "timestamp": "2026-11-28T04:18:28.986060+00:00",
+  "timestamp": "2026-12-01T03:48:53.202850+00:00",
   "level": "NEUTRAL",
   "score": 0.38,
   "regime": "LATE_CYCLE",
-  "spx": 7297,
+  "spx": 7345,
   "spx_high": 7819,
-  "spx_ma200": 7354,
-  "ixic": 24130,
+  "spx_ma200": 7357,
+  "ixic": 24479,
   "ixic_high": 27600,
-  "vix": 23.8,
-  "vix_3m": 18.7,
-  "vix_3m_ago": 15.2,
-  "fg": 25,
-  "fg_1m_ago": 34,
-  "rsi_w": 40.4,
-  "hy": 377,
+  "vix": 22.0,
+  "vix_3m": 18.8,
+  "vix_3m_ago": 14.3,
+  "fg": 29,
+  "fg_1m_ago": 26,
+  "rsi_w": 40.7,
+  "hy": 368,
   "hy_6m_ago": 272,
-  "yc": 0.24,
+  "yc": 0.25,
   "missing": [],
   "intraday_excluded": false,
   "proximity": {
@@ -27,30 +27,30 @@
   },
   "late_cycle": {
     "status": "ACTIVE",
-    "hy": 377,
+    "hy": 368,
     "hy_threshold": 350.0,
-    "yc": 0.24,
+    "yc": 0.25,
     "yc_threshold": 0.3,
     "desc": "LATE_CYCLE: HY 350bp \uc774\uc0c1 \uadf8\ub9ac\uace0 2s10s 0.3% \ubbf8\ub9cc \u2192 \ub9e4\ub3c4 \uac00\uc911\uce58 1.10x, \ub9e4\uc218 0.95x"
   },
   "fg_provisional": true,
   "fg_debug": {
-    "fetched_utc": "2026-11-28T04:18:28.980546+00:00",
-    "top_score": 24.9,
-    "top_timestamp": "2026-11-27T23:59:59+00:00",
-    "top_previous_close": 15.6,
+    "fetched_utc": "2026-12-01T03:48:53.197672+00:00",
+    "top_score": 29.1,
+    "top_timestamp": "2026-11-30T23:59:50+00:00",
+    "top_previous_close": 24.9,
     "last_points": [
       {
-        "t_utc": "2026-11-26T00:00",
-        "v": 21.3
-      },
-      {
         "t_utc": "2026-11-27T00:00",
-        "v": 24.9
+        "v": 29.5
       },
       {
-        "t_utc": "2026-11-27T23:59",
-        "v": 24.9
+        "t_utc": "2026-11-30T00:00",
+        "v": 29.1
+      },
+      {
+        "t_utc": "2026-11-30T23:59",
+        "v": 29.1
       }
     ]
   }
