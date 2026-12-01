@@ -916,16 +916,22 @@ def export_data_json(d, signal, lc=None, confirmed=None):
 
 
 def fg_is_provisional(d):
-    """판정에 쓴 F&G 점이 판정 종가일 점이고 아직 고쳐지기 전(뉴욕 장 마감 후~다음 개장 전)이면 잠정.
-    뉴욕 장중 실행은 전일 점이 이미 고쳐진 뒤라 확정으로 본다."""
+    """판정에 쓴 F&G 점이 판정 종가일 점이고 아직 고쳐지기 전이면 잠정.
+    CNN이 전일 점을 고치는 정확한 시각은 미확인 → 다음 날 뉴욕 개장(09:30) 이후 실행만 확정으로 본다
+    (2026-12-01 뉴욕 02:40 실행에서 전일 점이 아직 잠정값과 같았음)."""
     fg = d.get("fearGreed") or {}
-    return fg.get("date") is not None and fg.get("date") == d.get("asof") and not is_intraday_now()
+    return fg.get("date") is not None and fg.get("date") == d.get("asof") and not fg_revised_window()
+
+
+def fg_revised_window():
+    now = datetime.now(NY)
+    return is_intraday_now() and (now.hour, now.minute) >= (9, 30)
 
 
 def fg_is_revised_same_day(d):
-    """장중 실행: 본 판정 자체가 고친 F&G로 낸 확정 판정"""
+    """뉴욕 장중(개장 후) 실행: 본 판정 자체가 고친 F&G로 낸 확정 판정"""
     fg = d.get("fearGreed") or {}
-    return fg.get("date") is not None and fg.get("date") == d.get("asof") and is_intraday_now()
+    return fg.get("date") is not None and fg.get("date") == d.get("asof") and fg_revised_window()
 
 
 def compute_confirmed(d):
