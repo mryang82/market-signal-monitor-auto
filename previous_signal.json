@@ -5,7 +5,13 @@
   "score": 0.38,
   "regime": "LATE_CYCLE",
   "late_cycle_status": "ACTIVE",
-  "prov_levels": {},
+  "prov_levels": {
+    "2026-11-30": {
+      "level": "NEUTRAL",
+      "score": 0.38,
+      "fg": 29
+    }
+  },
   "corrected": {},
-  "timestamp": "2026-12-01T07:40:40.033042+00:00"
+  "timestamp": "2026-12-01T07:42:53.812053+00:00"
 }
