@@ -37,6 +37,13 @@ KST = ZoneInfo("Asia/Seoul")
 MARKET_FINAL_HHMM = (16, 15)
 FRED_MAX_AGE_DAYS = 10   # 연휴 포함 정상 지연은 4~5일 이내
 
+# ── 확정 재판정 (2026-12-01) ─────────────────────────────────────
+# CNN F&G는 당일 값을 다음 날 고쳐 쓴다(관찰 최대 ±9점). 아침 실행은 고치기 전 값(잠정), 백테스트는 고친 값.
+# 매 실행에서 같은 원자료를 하루 당겨(AS_OF = 직전 종가일) 고친 F&G로 한 번 더 판정하고,
+# 행동 등급(STRONG_BUY·CRASH_BUY 여부)이 잠정 판정과 다르면 정정 알림을 보낸다.
+_RAW = {}      # 실행 1회 동안 원자료 캐시 (재판정에서 다시 요청하지 않음)
+AS_OF = None   # 재판정 기준 뉴욕 날짜(datetime.date). None이면 최신 종가로 정상 판정
+
 
 def utc_now_iso():
     """PWA가 시간대를 정확히 읽도록 UTC(+00:00) 포함 ISO 문자열"""
@@ -69,11 +76,21 @@ def drop_intraday_bar(df):
 # 1. 데이터 수집
 # ════════════════════════════════════════════════════════════════
 
+def _ny_date(ts):
+    return (ts.tz_convert(NY) if getattr(ts, "tzinfo", None) else ts).date()
+
+
 def fetch_yahoo(ticker, period="2y"):
     try:
-        h = yf.Ticker(ticker).history(period=period, interval="1d")
+        key = ("yahoo", ticker, period)
+        if key not in _RAW:
+            _RAW[key] = yf.Ticker(ticker).history(period=period, interval="1d")
+        h = _RAW[key]
         h = h[h["Close"].notna()]   # 마지막 행 Close가 NaN이면 round(nan)에서 저장 실패 (2026-11-03)
-        return drop_intraday_bar(h)
+        h = drop_intraday_bar(h)
+        if AS_OF is not None and h is not None:
+            h = h[[_ny_date(i) <= AS_OF for i in h.index]]
+        return h
     except Exception as e:
         print(f"❌ {ticker}: {e}")
         return None
@@ -87,12 +104,18 @@ def fetch_fred(series_id):
     params = {"series_id": series_id, "api_key": FRED_API_KEY,
               "file_type": "json", "sort_order": "desc", "limit": 200}
     try:
-        r = requests.get(url, params=params, timeout=15)
-        data = r.json()["observations"]
+        key = ("fred", series_id)
+        if key not in _RAW:
+            r = requests.get(url, params=params, timeout=15)
+            _RAW[key] = r.json()["observations"]
+        data = _RAW[key]
         df = pd.DataFrame(data)
         df["date"] = pd.to_datetime(df["date"])
         df["value"] = pd.to_numeric(df["value"], errors="coerce")
         df = df.dropna()
+        if AS_OF is not None:
+            # 재판정: 잠정 판정 때와 같은 조건(판정일 전날까지 관측)으로 맞춰 F&G 차이만 보이게 함
+            df = df[df["date"] < pd.Timestamp(AS_OF)].reset_index(drop=True)
         # 최신 관측이 오래됐으면 결측 처리 → 결측 알림 (조용히 옛 값을 쓰지 않음, 2026-11-03)
         age = (pd.Timestamp.now().normalize() - df.iloc[0]["date"]).days
         if age > FRED_MAX_AGE_DAYS:
@@ -129,11 +152,15 @@ def fetch_fear_greed():
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
             'accept': 'application/json',
         }
-        r = requests.get(url, headers=headers, timeout=15)
-        if r.status_code == 200:
-            data = r.json()
+        if ("cnn",) not in _RAW:
+            r = requests.get(url, headers=headers, timeout=15)
+            _RAW[("cnn",)] = r.json() if r.status_code == 200 else None
+        data = _RAW[("cnn",)]
+        if data is not None:
             hist = data.get("fear_and_greed_historical", {}).get("data", [])
             try:
+                if AS_OF is not None:
+                    raise StopIteration   # 재판정에서는 진단 기록을 덮어쓰지 않음
                 top = data.get("fear_and_greed") or {}
                 tail = sorted(hist, key=lambda p: p.get("x", 0))[-3:]
                 FG_DEBUG.update({
@@ -145,6 +172,8 @@ def fetch_fear_greed():
                                      "v": round(float(p["y"]), 1)} for p in tail],
                 })
                 print(f"      CNN 원자료: {json.dumps(FG_DEBUG, ensure_ascii=False)}")
+            except StopIteration:
+                pass
             except Exception as e:
                 print(f"      (F&G 진단 기록 실패: {e})")
             if len(hist) > 0:
@@ -164,6 +193,8 @@ def fetch_fear_greed():
                 if is_intraday_now():
                     today_ny = pd.Timestamp(datetime.now(NY).date())
                     df = df[df["date"] < today_ny].reset_index(drop=True)
+                if AS_OF is not None:
+                    df = df[df["date"] <= pd.Timestamp(AS_OF)].reset_index(drop=True)
                 
                 # 30일 전 값을 정확한 날짜로 찾기 (인덱스가 아니라)
                 target_1m = df.iloc[0]["date"] - pd.Timedelta(days=30)
@@ -187,10 +218,14 @@ def fetch_fear_greed():
     print("   ⚠️ CNN API 실패 → GitHub CSV 백업 시도")
     try:
         import io
-        r = requests.get("https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/fear-greed.csv", timeout=15)
-        r.raise_for_status()
-        df = pd.read_csv(io.StringIO(r.text)).rename(columns={"Date": "date", "Fear Greed": "value"})
+        if ("fgcsv",) not in _RAW:
+            r = requests.get("https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/fear-greed.csv", timeout=15)
+            r.raise_for_status()
+            _RAW[("fgcsv",)] = r.text
+        df = pd.read_csv(io.StringIO(_RAW[("fgcsv",)])).rename(columns={"Date": "date", "Fear Greed": "value"})
         df["date"] = pd.to_datetime(df["date"])
+        if AS_OF is not None:
+            df = df[df["date"] <= pd.Timestamp(AS_OF)]
         df["value"] = pd.to_numeric(df["value"]).round().astype(int)
         df = df.sort_values("date", ascending=False).drop_duplicates("date").reset_index(drop=True)
         lag = (pd.Timestamp.now().normalize() - df.iloc[0]["date"]).days
@@ -222,6 +257,8 @@ def collect_data():
         high52w = float(spx["Close"].iloc[-252:].max())
         d["sp500"] = {"current": curr, "ma200": ma200, "high52w": high52w,
                       "low52w": float(spx["Close"].iloc[-252:].min())}
+        d["asof"] = _ny_date(spx.index[-1])   # 이 판정이 쓰는 종가일 (뉴욕)
+        d["prev_close"] = _ny_date(spx.index[-2]) if len(spx) >= 2 else None
         print(f"  ✓ SPX {curr:.0f} (MA200 {(curr/ma200-1)*100:+.1f}%, DD {(curr/high52w-1)*100:+.1f}%)")
     
     ndx = fetch_yahoo("^IXIC")
@@ -276,7 +313,8 @@ def collect_data():
             v1mago = int(fg.loc[idx_1m, "value"])
         else:
             v1mago = int(fg.iloc[min(29, len(fg) - 1)]["value"])
-        d["fearGreed"] = {"value": curr, "value1mAgo": v1mago, "change1m": curr - v1mago}
+        d["fearGreed"] = {"value": curr, "value1mAgo": v1mago, "change1m": curr - v1mago,
+                          "date": fg.iloc[0]["date"].date() if "date" in fg.columns else None}
         print(f"  ✓ F&G {curr} (1M {curr - v1mago:+d})")
     
     return d
@@ -720,6 +758,8 @@ def format_alert(signal, d, prev_level=None):
     
     E = html.escape   # 텔레그램 HTML: 동적 문자열은 모두 이스케이프 (2026-11-03)
     msg = f"{emoji} <b>{E(level)}</b>\n"
+    if d.get("asof"):
+        msg += f"📅 {E(str(d['asof']))} 종가 기준{' · F&amp;G 잠정' if fg_is_provisional(d) else ''}\n"
     msg += f"점수: {signal['score']:+.2f} | 국면: {E(str(gates['regime']['regime']))}\n"
     
     if prev_level and prev_level != level:
@@ -729,8 +769,8 @@ def format_alert(signal, d, prev_level=None):
         msg += f"\n📊 12M 내 +15% 달성: <b>{prob['pUp15']}%</b> ({E(prob['ev'])})\n"
     if prob.get("tag"):
         msg += f"<i>{E(prob['tag'])}</i>\n"
-    if level in ACTION_LEVELS and not is_intraday_now() and "fearGreed" in d:
-        msg += "<i>⚠️ F&amp;G는 장 마감 직후 잠정값 — 저녁 실행에서 확정값으로 다시 판정 (등급이 바뀌면 다시 알림)</i>\n"
+    if level in ACTION_LEVELS and fg_is_provisional(d):
+        msg += "<i>⚠️ F&amp;G 잠정값 기준 — 다음 실행에서 고친 F&amp;G로 다시 판정하고, 결과가 다르면 정정 알림</i>\n"
 
     prox = compute_proximity(signal)
     if prox["next_level"] in ("STRONG_BUY", "CRASH_BUY") and prox["gap"] is not None and prox["gap"] <= 1.0:
@@ -824,7 +864,7 @@ def save_state(state):
     STATE_FILE.write_text(json.dumps(state, indent=2, default=str))
 
 
-def export_data_json(d, signal, lc=None):
+def export_data_json(d, signal, lc=None, confirmed=None):
     """PWA용 data.json — 14개 입력값 형태"""
     sp = d.get("sp500", {})
     nq = d.get("nasdaq", {})
@@ -864,12 +904,73 @@ def export_data_json(d, signal, lc=None):
         "proximity": compute_proximity(signal),
         "late_cycle": lc if lc is not None else compute_late_cycle(d, signal),
         # 장 마감 직후(아침 KST) 실행의 CNN 값은 다음 날 확정값과 다를 수 있음 (2026-11-11 점검: 8일 중 5일 2점 이상 차이)
-        "fg_provisional": ("fearGreed" in d) and not is_intraday_now(),
+        "asof": str(d.get("asof")) if d.get("asof") else None,
+        "fg_date": str((d.get("fearGreed") or {}).get("date")) if (d.get("fearGreed") or {}).get("date") else None,
+        "fg_provisional": fg_is_provisional(d),
+        "confirmed": confirmed,
         "fg_debug": FG_DEBUG or None,
     }
     
     Path("data.json").write_text(json.dumps(export, indent=2, default=str))
     print(f"  ✓ data.json 저장됨 (PWA용)")
+
+
+def fg_is_provisional(d):
+    """판정에 쓴 F&G 점이 판정 종가일 점이고 아직 고쳐지기 전(뉴욕 장 마감 후~다음 개장 전)이면 잠정.
+    뉴욕 장중 실행은 전일 점이 이미 고쳐진 뒤라 확정으로 본다."""
+    fg = d.get("fearGreed") or {}
+    return fg.get("date") is not None and fg.get("date") == d.get("asof") and not is_intraday_now()
+
+
+def fg_is_revised_same_day(d):
+    """장중 실행: 본 판정 자체가 고친 F&G로 낸 확정 판정"""
+    fg = d.get("fearGreed") or {}
+    return fg.get("date") is not None and fg.get("date") == d.get("asof") and is_intraday_now()
+
+
+def compute_confirmed(d):
+    """직전 종가일을 같은 원자료 + 고친 F&G로 다시 판정. 실패해도 본 판정에는 영향 없음"""
+    global AS_OF
+    target = d.get("prev_close")
+    if target is None:
+        return None
+    try:
+        AS_OF = target
+        print(f"\n🔁 확정 재판정: {target} 종가 (고친 F&G 사용)")
+        d2 = collect_data()
+        if "sp500" not in d2 or "vix" not in d2 or d2.get("asof") != target:
+            print(f"   재판정 생략: 데이터 부족 또는 기준일 불일치 ({d2.get('asof')})")
+            return None
+        sig2 = compute_v8(d2)
+        fg2 = d2.get("fearGreed") or {}
+        out = {"date": str(target), "level": sig2["level"], "score": sig2["score"],
+               "fg": fg2.get("value"), "fg_date": str(fg2.get("date")) if fg2.get("date") else None}
+        print(f"   ⇒ {out['level']} {out['score']:+.2f} (F&G {out['fg']})")
+        return out
+    except Exception as e:
+        print(f"⚠️ 확정 재판정 실패(무시하고 계속): {type(e).__name__}: {e}")
+        return None
+    finally:
+        AS_OF = None
+
+
+def format_correction(conf, prov, today=None):
+    E = html.escape
+    up = alert_level(conf["level"]) != "BASE"
+    head = "🟢🟢 <b>v8 확정 재판정: 행동 신호 발생</b>" if up else "↩️ <b>v8 확정 재판정: 행동 신호 취소</b>"
+    msg = f"{head}\n📅 {E(conf['date'])} 종가 기준\n\n"
+    msg += f"잠정(장 마감 직후 F&amp;G): <b>{E(str(prov.get('level')))}</b> {prov.get('score', 0):+.2f} · F&amp;G {E(str(prov.get('fg')))}\n"
+    msg += f"확정(고친 F&amp;G): <b>{E(conf['level'])}</b> {conf['score']:+.2f} · F&amp;G {E(str(conf['fg']))}\n"
+    prob = PROB_TABLE.get(conf["level"], {})
+    if up and prob.get("tag"):
+        msg += f"\n<i>{E(prob['tag'])}</i>\n"
+    if today:   # 같은 실행의 오늘 잠정 판정이 확정 판정과 행동 등급이 다르면 한 메시지로 함께 알림
+        tl, tdate = today
+        state = "행동 신호 구간" if alert_level(tl) != "BASE" else "행동 신호 아님"
+        msg += f"\n📍 오늘 {E(str(tdate))} 종가 잠정 판정: <b>{E(tl)}</b> ({state}, F&amp;G 잠정 — 다음 실행에서 다시 확인)\n"
+    msg += "\n<i>CNN이 F&amp;G를 다음 날 고쳐 써서 생긴 차이. 백테스트는 고친 값 기준이므로 확정 판정을 따름.</i>"
+    msg += f"\n📅 {kst_now_str()} KST"
+    return msg
 
 
 def fail_exit(reason):
@@ -940,6 +1041,35 @@ def main():
     if level_notified is None:
         level_notified = "BASE"   # 첫 실행: 행동 등급이면 알림, 아니면 기준만 기록
     cur_alert = alert_level(signal["level"])
+
+    # 확정 재판정 (2026-12-01): 직전 종가의 잠정 판정과 행동 등급이 다르면 정정 알림 1회
+    prov_levels = dict(prev_state.get("prov_levels") or {})   # {종가일: {level, score, fg}} 잠정 판정 기록
+    corrected = dict(prev_state.get("corrected") or {})       # {종가일: 정정 알림 보낸 행동 등급}
+    if fg_is_revised_same_day(d):
+        # 저녁(뉴욕 장중) 실행: 본 판정이 곧 직전 종가의 확정 판정 → 재판정 없이 아침 잠정 판정과 비교
+        fg_now = d.get("fearGreed") or {}
+        confirmed = {"date": str(d["asof"]), "level": signal["level"], "score": signal["score"],
+                     "fg": fg_now.get("value"), "fg_date": str(fg_now.get("date"))}
+        print(f"\n🔁 확정 판정(장중 실행, 고친 F&G): {confirmed['date']} ⇒ {confirmed['level']}")
+    else:
+        confirmed = compute_confirmed(d)
+    if confirmed:
+        cd = confirmed["date"]
+        prov = prov_levels.get(cd)
+        conf_cls = alert_level(confirmed["level"])
+        if prov is None:
+            print(f"   잠정 판정 기록 없음({cd}) → 비교 생략")
+        elif alert_level(prov.get("level")) == conf_cls:
+            print(f"   잠정 {prov.get('level')} ↔ 확정 {confirmed['level']}: 행동 등급 같음")
+        elif corrected.get(cd) == conf_cls:
+            print(f"   {cd} 정정 알림 이미 보냄")
+        else:
+            print(f"\n📢 정정 알림: {cd} 잠정 {prov.get('level')} → 확정 {confirmed['level']}")
+            same = confirmed["date"] == str(d.get("asof"))
+            today = (signal["level"], d.get("asof")) if (cur_alert != conf_cls and not same) else None
+            if send_telegram(format_correction(confirmed, prov, today)):
+                corrected[cd] = conf_cls
+                level_notified = cur_alert   # 오늘 판정까지 이 메시지에 담았으므로 별도 알림 생략
     
     should_alert = False
     if ALERT_ON_LEVEL_CHANGE and level_notified != cur_alert:
@@ -972,6 +1102,11 @@ def main():
         if send_telegram(text + f"\n📅 {kst_now_str()} KST"):
             missing_notified = missing
 
+    if d.get("asof") and fg_is_provisional(d):
+        prov_levels[str(d["asof"])] = {"level": signal["level"], "score": signal["score"],
+                                       "fg": (d.get("fearGreed") or {}).get("value")}
+    prov_levels = dict(sorted(prov_levels.items())[-10:])
+    corrected = dict(sorted(corrected.items())[-10:])
     try:
         save_state({
             "missing_notified": missing_notified,
@@ -979,6 +1114,8 @@ def main():
             "regime": signal["gates"]["regime"]["regime"],
             # 판정 보류(UNKNOWN)면 이전 상태를 유지해 이력 기준이 끊기지 않게 함
             "late_cycle_status": lc["status"] if lc["status"] != "UNKNOWN" else prev_state.get("late_cycle_status"),
+            "prov_levels": prov_levels,
+            "corrected": corrected,
             "timestamp": utc_now_iso(),
         })
     except Exception as e:
@@ -986,7 +1123,7 @@ def main():
     
     # PWA용 data.json 저장 — 실패를 조용히 넘기지 않음 (2026-11-03)
     try:
-        export_data_json(d, signal, lc)
+        export_data_json(d, signal, lc, confirmed)
     except Exception as e:
         print(f"❌ data.json 저장 오류: {type(e).__name__}: {e}")
         import traceback
