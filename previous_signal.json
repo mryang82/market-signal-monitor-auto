@@ -5,5 +5,7 @@
   "score": 0.38,
   "regime": "LATE_CYCLE",
   "late_cycle_status": "ACTIVE",
-  "timestamp": "2026-12-01T03:48:53.202689+00:00"
+  "prov_levels": {},
+  "corrected": {},
+  "timestamp": "2026-12-01T07:40:40.033042+00:00"
 }
