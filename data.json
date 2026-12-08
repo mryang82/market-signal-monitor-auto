@@ -1,65 +1,65 @@
 {
-  "timestamp": "2026-12-05T03:52:36.547215+00:00",
+  "timestamp": "2026-12-08T02:57:33.397252+00:00",
   "level": "NEUTRAL",
-  "score": 0.9,
-  "regime": "BULL_MID",
-  "spx": 7297,
+  "score": 0.76,
+  "regime": "LATE_CYCLE",
+  "spx": 7223,
   "spx_high": 7819,
-  "spx_ma200": 7367,
-  "ixic": 24187,
+  "spx_ma200": 7369,
+  "ixic": 23826,
   "ixic_high": 27600,
-  "vix": 21.7,
-  "vix_3m": 19.1,
-  "vix_3m_ago": 16.5,
-  "fg": 40,
-  "fg_1m_ago": 34,
-  "rsi_w": 39.3,
-  "hy": 348,
-  "hy_6m_ago": 276,
+  "vix": 23.3,
+  "vix_3m": 19.2,
+  "vix_3m_ago": 17.8,
+  "fg": 32,
+  "fg_1m_ago": 24,
+  "rsi_w": 37.6,
+  "hy": 355,
+  "hy_6m_ago": 275,
   "yc": 0.22,
   "missing": [],
   "intraday_excluded": false,
   "proximity": {
     "next_level": "WATCH",
     "next_threshold": 1.5,
-    "gap": 0.6,
+    "gap": 0.74,
     "capped": null
   },
   "late_cycle": {
-    "status": "NEAR",
-    "hy": 348,
+    "status": "ACTIVE",
+    "hy": 355,
     "hy_threshold": 350.0,
     "yc": 0.22,
     "yc_threshold": 0.3,
     "desc": "LATE_CYCLE: HY 350bp \uc774\uc0c1 \uadf8\ub9ac\uace0 2s10s 0.3% \ubbf8\ub9cc \u2192 \ub9e4\ub3c4 \uac00\uc911\uce58 1.10x, \ub9e4\uc218 0.95x"
   },
-  "asof": "2026-12-04",
-  "fg_date": "2026-12-04",
+  "asof": "2026-12-07",
+  "fg_date": "2026-12-07",
   "fg_provisional": true,
   "confirmed": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "level": "NEUTRAL",
     "score": 0.9,
-    "fg": 42,
-    "fg_date": "2026-12-03"
+    "fg": 34,
+    "fg_date": "2026-12-04"
   },
   "fg_debug": {
-    "fetched_utc": "2026-12-05T03:52:36.513402+00:00",
-    "top_score": 39.8,
-    "top_timestamp": "2026-12-04T23:59:54+00:00",
-    "top_previous_close": 47.1,
+    "fetched_utc": "2026-12-08T02:57:33.359080+00:00",
+    "top_score": 32.0,
+    "top_timestamp": "2026-12-07T23:59:50+00:00",
+    "top_previous_close": 39.8,
     "last_points": [
       {
-        "t_utc": "2026-12-03T00:00",
-        "v": 41.9
-      },
-      {
         "t_utc": "2026-12-04T00:00",
-        "v": 39.8
+        "v": 33.7
       },
       {
-        "t_utc": "2026-12-04T23:59",
-        "v": 39.8
+        "t_utc": "2026-12-07T00:00",
+        "v": 32.0
+      },
+      {
+        "t_utc": "2026-12-07T23:59",
+        "v": 32.0
       }
     ]
   }
