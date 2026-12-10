@@ -2,7 +2,7 @@
   "missing_notified": [],
   "level": "NEUTRAL",
   "level_notified": "BASE",
-  "score": 0.76,
+  "score": 1.33,
   "regime": "LATE_CYCLE",
   "late_cycle_status": "ACTIVE",
   "prov_levels": {
@@ -35,8 +35,13 @@
       "level": "NEUTRAL",
       "score": 0.76,
       "fg": 31
+    },
+    "2026-12-09": {
+      "level": "NEUTRAL",
+      "score": 1.33,
+      "fg": 29
     }
   },
   "corrected": {},
-  "timestamp": "2026-12-09T07:12:41.307829+00:00"
+  "timestamp": "2026-12-10T04:06:16.732919+00:00"
 }
