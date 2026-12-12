@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T11:51:14.392881+00:00",
+  "timestamp": "2026-12-12T11:59:36.013258+00:00",
   "level": "WATCH",
   "score": 2.28,
   "regime": "LATE_CYCLE",
@@ -44,7 +44,7 @@
     "fg_date": "2026-12-10"
   },
   "fg_debug": {
-    "fetched_utc": "2026-12-12T11:51:14.366409+00:00",
+    "fetched_utc": "2026-12-12T11:59:35.994763+00:00",
     "top_score": 24.5,
     "top_timestamp": "2026-12-11T23:59:50+00:00",
     "top_previous_close": 24.1,
