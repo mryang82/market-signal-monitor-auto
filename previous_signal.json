@@ -2,7 +2,7 @@
   "missing_notified": [],
   "level": "WATCH",
   "level_notified": "BASE",
-  "score": 1.8,
+  "score": 2.28,
   "regime": "LATE_CYCLE",
   "late_cycle_status": "ACTIVE",
   "prov_levels": {
@@ -45,8 +45,13 @@
       "level": "WATCH",
       "score": 1.8,
       "fg": 24
+    },
+    "2026-12-11": {
+      "level": "WATCH",
+      "score": 2.28,
+      "fg": 24
     }
   },
   "corrected": {},
-  "timestamp": "2026-12-11T11:48:37.341717+00:00"
+  "timestamp": "2026-12-12T06:31:02.221267+00:00"
 }
