@@ -661,9 +661,9 @@ def compute_v8(d):
 # v14 등급표 (2026-11-03 정리). 기준선 = 아무 날 12M +15% 확률 46% (2011-2026). 근거: claude/strongbuy_*_2026-10-2x.md
 PROB_TABLE = {
     # 사건 단위 재검증 (2026-10-28, 2011-2026): 일 단위 표본(254건)은 같은 위기를 반복 집계해 부풀려짐
-    "CRASH_BUY":     {"tag": "★★★ 극단 투매 — 표본 2건뿐, 통계 근거 약함 · 분할 매수"},
+    "CRASH_BUY":     {"tag": "★★★ 극단 투매 — 표본 2건뿐, 통계 근거 약함 · 할 일: 팔지 않고 보유 유지, 새로 넣을 돈이 있을 때만 분할 매수"},
     "STRONG_BUY":    {"ev": "2011~ 독립 사건 8회 중 7회 · 1998~ 13회 중 7회", "pUp15": 88,
-                      "tag": "★★★ 투매 구간 매수 (아무 날 46%) · 실패 2022-05 · 2001·2008 약세장 5회 모두 실패 · 방어 모드 중엔 50% 안에서 분할 매수"},
+                      "tag": "★★★ 투매 구간 매수 (아무 날 46%) · 실패 2022-05 · 2001·2008 약세장 5회 모두 실패 · 할 일: 팔지 않고 보유 유지, 새로 넣을 돈이 있을 때만 분할 매수 · 방어 모드 중엔 주식 50% 유지"},
     "BUY":           {"tag": "참고 — 2011~ 사건 16회 12M+15% 56% (아무 날 46%), 차이 작음 · 현 포지션 유지"},
     "WATCH":         {"tag": "관망 (검증 수치 없음)"},
     "NEUTRAL":       {"tag": "중립"},
@@ -979,6 +979,19 @@ def format_correction(conf, prov, today=None):
     return msg
 
 
+def format_skipped(conf, today_level, today_date):
+    """판정 없이 지나간 종가일을 다시 판정했더니 행동 신호였을 때 (2026-12-21)"""
+    E = html.escape
+    msg = f"🟢🟢 <b>v8 건너뛴 종가 재판정: 행동 신호였음</b>\n📅 {E(conf['date'])} 종가 기준 <b>{E(conf['level'])}</b> {conf['score']:+.2f} · F&amp;G {E(str(conf['fg']))}\n"
+    msg += "그날 실행이 이 종가를 건너뛰어 알림이 없었음\n"
+    prob = PROB_TABLE.get(conf["level"], {})
+    if prob.get("tag"):
+        msg += f"\n<i>{E(prob['tag'])}</i>\n"
+    msg += f"\n📍 현재 {E(str(today_date))} 종가 판정: <b>{E(today_level)}</b> (행동 신호 아님)"
+    msg += f"\n📅 {kst_now_str()} KST"
+    return msg
+
+
 def fail_exit(reason):
     """실패를 조용히 넘기지 않음: 텔레그램 경고 + exit 1 (Actions 실패 메일도 발송됨)"""
     try:
@@ -1077,6 +1090,31 @@ def main():
                 corrected[cd] = conf_cls
                 level_notified = cur_alert   # 오늘 판정까지 이 메시지에 담았으므로 별도 알림 생략
     
+    # 건너뛴 종가 재판정 (2026-12-21): 직전 종가일이 한 번도 판정되지 않았으면 다시 판정해 행동 신호였는지 확인
+    #   12/16 아침 실행 3회가 12/15 종가 없이 12/14 값으로 판정한 사례. 전송 성공(또는 알림 불필요) 시에만 판정 완료로 기록
+    judged = [str(x) for x in (prev_state.get("judged") or [])]
+    skipped_info = prev_state.get("last_skipped")
+    skip_target = str(d["prev_close"]) if d.get("prev_close") else None
+    if judged and skip_target and skip_target not in judged and skip_target > min(judged):
+        sk = confirmed if (confirmed and confirmed["date"] == skip_target) else compute_confirmed(d)
+        if sk is None:
+            print(f"   건너뛴 종가 {skip_target}: 재판정 불가 → 다음 실행에 재시도")
+        else:
+            sk_cls = alert_level(sk["level"])
+            print(f"\n🔁 건너뛴 종가 재판정: {skip_target} ⇒ {sk['level']} {sk['score']:+.2f}")
+            skipped_info = {"date": skip_target, "level": sk["level"], "score": sk["score"], "fg": sk.get("fg")}
+            # 직전·현재가 행동 등급이면 진입·이탈 즉시 알림이 같은 내용을 전하므로 생략
+            if sk_cls != "BASE" and level_notified == "BASE" and cur_alert == "BASE" and corrected.get(skip_target) != sk_cls:
+                print(f"📢 건너뛴 종가 알림: {skip_target} {sk['level']}")
+                if send_telegram(format_skipped(sk, signal["level"], d.get("asof"))):
+                    corrected[skip_target] = sk_cls
+                    judged.append(skip_target)
+            else:
+                judged.append(skip_target)
+    if d.get("asof"):
+        judged.append(str(d["asof"]))
+    judged = sorted(set(judged))[-10:]
+
     should_alert = False
     if ALERT_ON_LEVEL_CHANGE and level_notified != cur_alert:
         should_alert = True
@@ -1122,6 +1160,8 @@ def main():
             "late_cycle_status": lc["status"] if lc["status"] != "UNKNOWN" else prev_state.get("late_cycle_status"),
             "prov_levels": prov_levels,
             "corrected": corrected,
+            "judged": judged,
+            "last_skipped": skipped_info,
             "timestamp": utc_now_iso(),
         })
     except Exception as e:
