@@ -1,41 +1,41 @@
 {
-  "timestamp": "2026-12-22T19:54:14.350955+00:00",
+  "timestamp": "2026-12-23T01:40:53.062842+00:00",
   "level": "NEUTRAL",
-  "score": -0.11,
+  "score": -0.66,
   "regime": "LATE_CYCLE",
-  "spx": 7349,
+  "spx": 7318,
   "spx_high": 7819,
-  "spx_ma200": 7382,
-  "ixic": 25017,
+  "spx_ma200": 7385,
+  "ixic": 24746,
   "ixic_high": 27600,
-  "vix": 17.0,
+  "vix": 17.4,
   "vix_3m": 20.2,
-  "vix_3m_ago": 15.7,
-  "fg": 43,
-  "fg_1m_ago": 19,
-  "rsi_w": 43.7,
+  "vix_3m_ago": 14.9,
+  "fg": 44,
+  "fg_1m_ago": 15,
+  "rsi_w": 42.9,
   "hy": 357,
   "hy_6m_ago": 271,
-  "yc": 0.17,
+  "yc": 0.16,
   "missing": [],
-  "intraday_excluded": true,
+  "intraday_excluded": false,
   "proximity": {
     "next_level": "WATCH",
     "next_threshold": 1.5,
-    "gap": 1.61,
+    "gap": 2.16,
     "capped": null
   },
   "late_cycle": {
     "status": "ACTIVE",
     "hy": 357,
     "hy_threshold": 350.0,
-    "yc": 0.17,
+    "yc": 0.16,
     "yc_threshold": 0.3,
     "desc": "LATE_CYCLE: HY 350bp \uc774\uc0c1 \uadf8\ub9ac\uace0 2s10s 0.3% \ubbf8\ub9cc \u2192 \ub9e4\ub3c4 \uac00\uc911\uce58 1.10x, \ub9e4\uc218 0.95x"
   },
-  "asof": "2026-12-21",
-  "fg_date": "2026-12-21",
-  "fg_provisional": false,
+  "asof": "2026-12-22",
+  "fg_date": "2026-12-22",
+  "fg_provisional": true,
   "confirmed": {
     "date": "2026-12-21",
     "level": "NEUTRAL",
@@ -44,9 +44,9 @@
     "fg_date": "2026-12-21"
   },
   "fg_debug": {
-    "fetched_utc": "2026-12-22T19:54:14.345435+00:00",
-    "top_score": 43.6,
-    "top_timestamp": "2026-12-22T19:51:07+00:00",
+    "fetched_utc": "2026-12-23T01:40:53.037842+00:00",
+    "top_score": 44.1,
+    "top_timestamp": "2026-12-22T23:59:53+00:00",
     "top_previous_close": 40.1,
     "last_points": [
       {
@@ -55,11 +55,11 @@
       },
       {
         "t_utc": "2026-12-22T00:00",
-        "v": 43.5
+        "v": 44.1
       },
       {
-        "t_utc": "2026-12-22T19:51",
-        "v": 43.6
+        "t_utc": "2026-12-22T23:59",
+        "v": 44.1
       }
     ]
   }

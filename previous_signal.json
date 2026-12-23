@@ -2,15 +2,10 @@
   "missing_notified": [],
   "level": "NEUTRAL",
   "level_notified": "BASE",
-  "score": -0.11,
+  "score": -0.66,
   "regime": "LATE_CYCLE",
   "late_cycle_status": "ACTIVE",
   "prov_levels": {
-    "2026-12-07": {
-      "level": "NEUTRAL",
-      "score": 0.76,
-      "fg": 32
-    },
     "2026-12-08": {
       "level": "NEUTRAL",
       "score": 0.76,
@@ -55,13 +50,19 @@
       "level": "NEUTRAL",
       "score": -0.66,
       "fg": 54
+    },
+    "2026-12-22": {
+      "level": "NEUTRAL",
+      "score": -0.66,
+      "fg": 44
     }
   },
   "corrected": {},
   "judged": [
     "2026-12-18",
-    "2026-12-21"
+    "2026-12-21",
+    "2026-12-22"
   ],
   "last_skipped": null,
-  "timestamp": "2026-12-22T19:54:14.350759+00:00"
+  "timestamp": "2026-12-23T01:40:53.062596+00:00"
 }
