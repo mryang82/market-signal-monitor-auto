@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T08:51:22.198692+00:00",
+  "timestamp": "2026-12-23T19:34:18.886769+00:00",
   "level": "NEUTRAL",
   "score": -0.66,
   "regime": "LATE_CYCLE",
@@ -11,11 +11,11 @@
   "vix": 17.0,
   "vix_3m": 20.2,
   "vix_3m_ago": 15.7,
-  "fg": 44,
+  "fg": 49,
   "fg_1m_ago": 15,
   "rsi_w": 43.7,
-  "hy": 357,
-  "hy_6m_ago": 271,
+  "hy": 358,
+  "hy_6m_ago": 276,
   "yc": 0.16,
   "missing": [],
   "intraday_excluded": true,
@@ -27,7 +27,7 @@
   },
   "late_cycle": {
     "status": "ACTIVE",
-    "hy": 357,
+    "hy": 358,
     "hy_threshold": 350.0,
     "yc": 0.16,
     "yc_threshold": 0.3,
@@ -44,22 +44,22 @@
     "fg_date": "2026-12-18"
   },
   "fg_debug": {
-    "fetched_utc": "2026-12-23T08:51:22.173576+00:00",
-    "top_score": 44.0,
-    "top_timestamp": "2026-12-23T08:34:16+00:00",
+    "fetched_utc": "2026-12-23T19:34:18.864154+00:00",
+    "top_score": 50.6,
+    "top_timestamp": "2026-12-23T19:11:39+00:00",
     "top_previous_close": 44.1,
     "last_points": [
       {
         "t_utc": "2026-12-22T00:00",
-        "v": 44.0
+        "v": 48.9
       },
       {
         "t_utc": "2026-12-23T00:00",
-        "v": 44.0
+        "v": 50.7
       },
       {
-        "t_utc": "2026-12-23T08:34",
-        "v": 44.0
+        "t_utc": "2026-12-23T19:11",
+        "v": 50.6
       }
     ]
   }
