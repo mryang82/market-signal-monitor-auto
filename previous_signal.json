@@ -6,11 +6,6 @@
   "regime": "LATE_CYCLE",
   "late_cycle_status": "ACTIVE",
   "prov_levels": {
-    "2026-12-08": {
-      "level": "NEUTRAL",
-      "score": 0.76,
-      "fg": 31
-    },
     "2026-12-09": {
       "level": "NEUTRAL",
       "score": 1.33,
@@ -55,14 +50,20 @@
       "level": "NEUTRAL",
       "score": -0.66,
       "fg": 44
+    },
+    "2026-12-23": {
+      "level": "NEUTRAL",
+      "score": -0.66,
+      "fg": 49
     }
   },
   "corrected": {},
   "judged": [
     "2026-12-18",
     "2026-12-21",
-    "2026-12-22"
+    "2026-12-22",
+    "2026-12-23"
   ],
   "last_skipped": null,
-  "timestamp": "2026-12-23T19:34:18.886489+00:00"
+  "timestamp": "2026-12-24T01:46:45.938322+00:00"
 }
