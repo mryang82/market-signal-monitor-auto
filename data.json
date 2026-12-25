@@ -1,24 +1,24 @@
 {
-  "timestamp": "2026-12-24T19:30:13.367888+00:00",
+  "timestamp": "2026-12-25T01:41:58.013887+00:00",
   "level": "NEUTRAL",
   "score": -0.66,
   "regime": "LATE_CYCLE",
-  "spx": 7378,
+  "spx": 7431,
   "spx_high": 7819,
-  "spx_ma200": 7388,
-  "ixic": 25029,
+  "spx_ma200": 7391,
+  "ixic": 25187,
   "ixic_high": 27600,
-  "vix": 15.7,
+  "vix": 14.8,
   "vix_3m": 20.2,
-  "vix_3m_ago": 16.1,
-  "fg": 52,
-  "fg_1m_ago": 15,
-  "rsi_w": 44.3,
+  "vix_3m_ago": 16.0,
+  "fg": 54,
+  "fg_1m_ago": 11,
+  "rsi_w": 45.5,
   "hy": 355,
   "hy_6m_ago": 278,
   "yc": 0.17,
   "missing": [],
-  "intraday_excluded": true,
+  "intraday_excluded": false,
   "proximity": {
     "next_level": "WATCH",
     "next_threshold": 1.5,
@@ -33,9 +33,9 @@
     "yc_threshold": 0.3,
     "desc": "LATE_CYCLE: HY 350bp \uc774\uc0c1 \uadf8\ub9ac\uace0 2s10s 0.3% \ubbf8\ub9cc \u2192 \ub9e4\ub3c4 \uac00\uc911\uce58 1.10x, \ub9e4\uc218 0.95x"
   },
-  "asof": "2026-12-23",
-  "fg_date": "2026-12-23",
-  "fg_provisional": false,
+  "asof": "2026-12-24",
+  "fg_date": "2026-12-24",
+  "fg_provisional": true,
   "confirmed": {
     "date": "2026-12-23",
     "level": "NEUTRAL",
@@ -44,9 +44,9 @@
     "fg_date": "2026-12-23"
   },
   "fg_debug": {
-    "fetched_utc": "2026-12-24T19:30:13.362190+00:00",
+    "fetched_utc": "2026-12-25T01:41:57.976152+00:00",
     "top_score": 54.3,
-    "top_timestamp": "2026-12-24T19:09:05+00:00",
+    "top_timestamp": "2026-12-24T23:59:55+00:00",
     "top_previous_close": 48.7,
     "last_points": [
       {
@@ -58,7 +58,7 @@
         "v": 54.3
       },
       {
-        "t_utc": "2026-12-24T19:09",
+        "t_utc": "2026-12-24T23:59",
         "v": 54.3
       }
     ]
