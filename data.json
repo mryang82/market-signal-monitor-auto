@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T04:25:55.581197+00:00",
+  "timestamp": "2026-12-29T09:41:48.588101+00:00",
   "level": "NEUTRAL",
   "score": -0.11,
   "regime": "LATE_CYCLE",
@@ -18,7 +18,7 @@
   "hy_6m_ago": 280,
   "yc": 0.19,
   "missing": [],
-  "intraday_excluded": false,
+  "intraday_excluded": true,
   "proximity": {
     "next_level": "WATCH",
     "next_threshold": 1.5,
@@ -44,22 +44,22 @@
     "fg_date": "2026-12-24"
   },
   "fg_debug": {
-    "fetched_utc": "2026-12-29T04:25:55.553909+00:00",
-    "top_score": 52.3,
-    "top_timestamp": "2026-12-28T23:59:42+00:00",
-    "top_previous_close": 54.3,
+    "fetched_utc": "2026-12-29T09:41:48.548635+00:00",
+    "top_score": 52.2,
+    "top_timestamp": "2026-12-29T09:24:31+00:00",
+    "top_previous_close": 52.3,
     "last_points": [
       {
-        "t_utc": "2026-12-24T00:00",
-        "v": 52.4
-      },
-      {
         "t_utc": "2026-12-28T00:00",
-        "v": 52.3
+        "v": 52.2
       },
       {
-        "t_utc": "2026-12-28T23:59",
-        "v": 52.3
+        "t_utc": "2026-12-29T00:00",
+        "v": 52.2
+      },
+      {
+        "t_utc": "2026-12-29T09:24",
+        "v": 52.2
       }
     ]
   }
